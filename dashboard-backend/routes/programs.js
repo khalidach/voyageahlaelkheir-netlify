@@ -41,16 +41,12 @@ const uploadImage = async (file) => {
 router.route("/add").post(async (req, res) => {
   try {
     let imageUrl = "";
-    // ⭐️ UPDATED LOGIC HERE ⭐️
     if (req.files && req.files.imageFile) {
       imageUrl = await uploadImage(req.files.imageFile);
     } else if (req.body.image && typeof req.body.image === "string") {
       imageUrl = req.body.image;
-    } else {
-      return res
-        .status(400)
-        .json("Error: Image is required or invalid format.");
     }
+    // If no image file or URL is provided, imageUrl remains ""
 
     const {
       title,

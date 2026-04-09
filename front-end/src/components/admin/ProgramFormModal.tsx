@@ -145,8 +145,9 @@ const ProgramFormModal = ({
     setDraggedItem({ type, index, tierId, locationName, comboKey });
     e.dataTransfer.effectAllowed = "move";
     e.dataTransfer.setData("text/plain", index.toString());
+    const target = e.currentTarget;
     setTimeout(() => {
-      e.currentTarget.style.opacity = "0.5";
+      if (target) target.style.opacity = "0.5";
     }, 0);
   };
 
@@ -517,9 +518,7 @@ const ProgramFormModal = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const packagesForApi: {
-      [tierName: string]: Omit<PackageTier, "name" | "id">;
-    } = {};
+    const packagesForApi: Record<string, any> = {};
     formData.packages?.forEach((formTier) => {
       const { id, name, ...tierData } = formTier;
       const apiPricingCombinations: { [key: string]: Pricing } = {};
@@ -796,17 +795,24 @@ const ProgramFormModal = ({
                         placeholder="اسم الباقة"
                       />
                     </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      className="inline-flex items-center justify-center rounded-md h-10 w-10 hover:bg-accent hover:text-accent-foreground cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
                         removeTier(tier.id);
                       }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          removeTier(tier.id);
+                        }
+                      }}
                     >
                       <Trash2 className="h-4 w-4 text-red-500" />
-                    </Button>
+                    </span>
                   </AccordionTrigger>
                   <AccordionContent className="p-4 pt-2 space-y-4">
                     <div className="p-3 bg-white rounded border space-y-2">
