@@ -1,7 +1,7 @@
 const router = require("express").Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-let User = require("../models/user.model");
+const prisma = require("../prismaClient");
 
 // Register User
 router.post("/register", async (req, res) => {
@@ -17,17 +17,24 @@ router.post("/register", async (req, res) => {
         .json({ msg: "Password must be at least 6 characters long." });
     }
 
-    const existingUser = await User.findOne({ username });
+    const existingUser = await prisma.user.findUnique({ where: { username } });
     if (existingUser) {
       return res
         .status(400)
         .json({ msg: "User with this username already exists." });
     }
 
-    const newUser = new User({ username, password });
-    await newUser.save();
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
 
-    const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
+    const newUser = await prisma.user.create({
+      data: {
+        username,
+        password: hashedPassword,
+      },
+    });
+
+    const token = jwt.sign({ id: newUser.id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
 
@@ -40,7 +47,7 @@ router.post("/register", async (req, res) => {
       })
       .json({
         user: {
-          id: newUser._id,
+          id: newUser.id,
           username: newUser.username,
         },
       });
@@ -58,7 +65,7 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ msg: "Please enter all fields." });
     }
 
-    const user = await User.findOne({ username });
+    const user = await prisma.user.findUnique({ where: { username } });
     if (!user) {
       return res.status(400).json({ msg: "Invalid credentials." });
     }
@@ -68,7 +75,7 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ msg: "Invalid credentials." });
     }
 
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
 
@@ -81,7 +88,7 @@ router.post("/login", async (req, res) => {
       })
       .json({
         user: {
-          id: user._id,
+          id: user.id,
           username: user.username,
         },
       });
@@ -99,7 +106,7 @@ router.post("/tokenIsValid", async (req, res) => {
     const verified = jwt.verify(token, process.env.JWT_SECRET);
     if (!verified) return res.json(false);
 
-    const user = await User.findById(verified.id);
+    const user = await prisma.user.findUnique({ where: { id: verified.id } });
     if (!user) return res.json(false);
 
     return res.json(true);

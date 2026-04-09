@@ -1,7 +1,7 @@
 // dashboard-backend/routes/programs.js
 
 const router = require("express").Router();
-let Program = require("../models/program.model");
+const prisma = require("../prismaClient");
 const cloudinary = require("cloudinary").v2;
 
 cloudinary.config({
@@ -11,10 +11,13 @@ cloudinary.config({
 });
 
 // --- GET ALL PROGRAMS ---
-router.route("/").get((req, res) => {
-  Program.find({})
-    .then((programs) => res.json(programs))
-    .catch((err) => res.status(400).json("Error: " + err));
+router.route("/").get(async (req, res) => {
+  try {
+    const programs = await prisma.program.findMany();
+    res.json(programs);
+  } catch (err) {
+    res.status(400).json("Error: " + err.message);
+  }
 });
 
 const uploadImage = async (file) => {
@@ -60,21 +63,20 @@ router.route("/add").post(async (req, res) => {
       nights,
     } = req.body;
 
-    const parsedPackages = JSON.parse(packages);
-
-    const newProgram = new Program({
-      title,
-      description,
-      image: imageUrl,
-      program_type,
-      days,
-      nights,
-      locations: JSON.parse(locations),
-      packages: parsedPackages,
-      includes: JSON.parse(includes),
+    const newProgram = await prisma.program.create({
+      data: {
+        title,
+        description,
+        image: imageUrl,
+        program_type,
+        days: Number(days),
+        nights: Number(nights),
+        locations: typeof locations === 'string' ? JSON.parse(locations) : locations,
+        packages: typeof packages === 'string' ? JSON.parse(packages) : packages,
+        includes: typeof includes === 'string' ? JSON.parse(includes) : includes,
+      },
     });
 
-    await newProgram.save();
     res.json("Program added!");
   } catch (err) {
     console.error("Error adding program:", err);
@@ -83,29 +85,39 @@ router.route("/add").post(async (req, res) => {
 });
 
 // --- GET PROGRAM BY ID ---
-router.route("/:id").get((req, res) => {
-  Program.findById(req.params.id)
-    .then((program) => {
-      if (!program) return res.status(404).json("Program not found.");
-      res.json(program);
-    })
-    .catch((err) => res.status(400).json("Error: " + err));
+router.route("/:id").get(async (req, res) => {
+  try {
+    const program = await prisma.program.findUnique({
+      where: { id: req.params.id },
+    });
+    if (!program) return res.status(404).json("Program not found.");
+    res.json(program);
+  } catch (err) {
+    res.status(400).json("Error: " + err.message);
+  }
 });
 
 // --- DELETE PROGRAM BY ID ---
-router.route("/:id").delete((req, res) => {
-  Program.findByIdAndDelete(req.params.id)
-    .then(() => res.json("Program deleted."))
-    .catch((err) => res.status(400).json("Error: " + err));
+router.route("/:id").delete(async (req, res) => {
+  try {
+    await prisma.program.delete({
+      where: { id: req.params.id },
+    });
+    res.json("Program deleted.");
+  } catch (err) {
+    res.status(400).json("Error: " + err.message);
+  }
 });
 
 // --- UPDATE PROGRAM BY ID ---
 router.route("/update/:id").post(async (req, res) => {
   try {
-    const program = await Program.findById(req.params.id);
-    if (!program) return res.status(404).json("Program not found.");
+    const existingProgram = await prisma.program.findUnique({
+      where: { id: req.params.id }
+    });
+    if (!existingProgram) return res.status(404).json("Program not found.");
 
-    let imageUrl = program.image;
+    let imageUrl = existingProgram.image;
     // ⭐️ UPDATED LOGIC HERE ⭐️
     if (req.files && req.files.imageFile) {
       imageUrl = await uploadImage(req.files.imageFile);
@@ -113,17 +125,21 @@ router.route("/update/:id").post(async (req, res) => {
       imageUrl = req.body.image;
     }
 
-    program.title = req.body.title;
-    program.description = req.body.description;
-    program.image = imageUrl;
-    program.program_type = req.body.program_type;
-    program.days = req.body.days;
-    program.nights = req.body.nights;
-    program.locations = JSON.parse(req.body.locations);
-    program.packages = JSON.parse(req.body.packages);
-    program.includes = JSON.parse(req.body.includes);
+    await prisma.program.update({
+      where: { id: req.params.id },
+      data: {
+        title: req.body.title,
+        description: req.body.description,
+        image: imageUrl,
+        program_type: req.body.program_type,
+        days: Number(req.body.days),
+        nights: Number(req.body.nights),
+        locations: typeof req.body.locations === 'string' ? JSON.parse(req.body.locations) : req.body.locations,
+        packages: typeof req.body.packages === 'string' ? JSON.parse(req.body.packages) : req.body.packages,
+        includes: typeof req.body.includes === 'string' ? JSON.parse(req.body.includes) : req.body.includes,
+      },
+    });
 
-    await program.save();
     res.json("Program updated!");
   } catch (err) {
     console.error("Error updating program:", err);

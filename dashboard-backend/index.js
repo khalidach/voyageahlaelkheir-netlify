@@ -1,9 +1,9 @@
 const express = require("express");
 const cors = require("cors");
-const mongoose = require("mongoose");
 require("dotenv").config();
 const fileUpload = require("express-fileupload");
 const cookieParser = require("cookie-parser");
+const prisma = require("./prismaClient");
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -25,18 +25,20 @@ app.use(
 app.use(cookieParser());
 
 // --- Database Connection ---
-const uri = process.env.MONGODB_URI;
-mongoose.connect(uri);
-const connection = mongoose.connection;
-connection.once("open", () => {
-  console.log("MongoDB database connection established successfully!");
-});
+// Prisma connection is established on the first query automatically,
+// but we can test the connection here if we want.
+prisma.$connect()
+  .then(() => {
+    console.log("PostgreSQL database connection established successfully!");
+  })
+  .catch((err) => {
+    console.error("Failed to connect to PostgreSQL:", err);
+  });
 
 // --- API Routes ---
 const programsRouter = require("./routes/programs");
 const authRouter = require("./routes/auth");
 const authMiddleware = require("./middleware/auth");
-const Program = require("./models/program.model");
 
 app.get("/", (req, res) => {
   res.send("Ahla Travel Agency Dashboard API is running!");
@@ -45,17 +47,16 @@ app.get("/", (req, res) => {
 app.use("/auth", authRouter);
 
 // Public route for fetching all programs (for the main site)
-// This route should come BEFORE the protected programsRouter
-// Public route for fetching all programs (for the main site)
-app.get("/programs", (req, res) => {
-  Program.find()
-    .lean() // <-- ADD THIS LINE for faster queries
-    .then((programs) => res.json(programs))
-    .catch((err) => res.status(400).json("Error: " + err));
+app.get("/programs", async (req, res) => {
+  try {
+    const programs = await prisma.program.findMany();
+    res.json(programs);
+  } catch (err) {
+    res.status(400).json("Error: " + err.message);
+  }
 });
 
 // Protect all other /programs/* routes (POST, PUT, DELETE, and specific GET by ID)
-// The programsRouter itself still contains these protected operations
 app.use("/programs", authMiddleware, programsRouter);
 
 // --- Start the Server ---
