@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build --prefix front-end && npm install --prefix dashboard-backend && cd dashboard-backend && npx prisma generate"
+  command = "npm install --prefix front-end && npm run build --prefix front-end && npm install --prefix dashboard-backend && cd dashboard-backend && npx prisma generate"
   publish = "front-end/dist"
 
 [functions]
