@@ -58,7 +58,7 @@ const Programs = () => {
 
   const openModal = (program: ProgramType) => {
     axios
-      .get(`${API_BASE_URL}/programs/${program._id}`)
+      .get(`${API_BASE_URL}/programs/${program.id}`)
       .then((response) => {
         setSelectedProgram(response.data);
         setIsModalOpen(true);
@@ -137,7 +137,7 @@ const Programs = () => {
                 const lowestPrice = getLowestPrice(program);
                 return (
                   <div
-                    key={program._id}
+                    key={program.id}
                     className="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 animate-scale-in flex flex-col"
                     style={{ animationDelay: `${index * 0.2}s` }}
                   >
@@ -158,20 +158,20 @@ const Programs = () => {
                             {program.days === 1
                               ? "يوم"
                               : program.days === 2
-                              ? "يومين"
-                              : program.days >= 3 && program.days <= 10
-                              ? `${program.days} أيام`
-                              : `${program.days} يوم`}
+                                ? "يومين"
+                                : program.days >= 3 && program.days <= 10
+                                  ? `${program.days} أيام`
+                                  : `${program.days} يوم`}
                           </span>{" "}
                           /{" "}
                           <span className="font-semibold">
                             {program.nights === 1
                               ? "ليلة"
                               : program.nights === 2
-                              ? "ليلتين"
-                              : program.nights >= 3 && program.nights <= 10
-                              ? `${program.nights} ليالي`
-                              : `${program.nights} ليلة`}
+                                ? "ليلتين"
+                                : program.nights >= 3 && program.nights <= 10
+                                  ? `${program.nights} ليالي`
+                                  : `${program.nights} ليلة`}
                           </span>
                         </div>
                       )}

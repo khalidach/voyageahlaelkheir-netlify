@@ -142,7 +142,7 @@ const ProgramList = () => {
           <TableBody>
             {programs.length > 0 ? (
               programs.map((program) => (
-                <TableRow key={program._id}>
+                <TableRow key={program.id}>
                   <TableCell className="font-medium">{program.title}</TableCell>
                   <TableCell>
                     <Badge variant="outline">
@@ -175,7 +175,7 @@ const ProgramList = () => {
                           تعديل
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onClick={() => handleDeleteProgram(program._id)}
+                          onClick={() => handleDeleteProgram(program.id)}
                           className="text-red-600 focus:text-red-600"
                         >
                           حذف

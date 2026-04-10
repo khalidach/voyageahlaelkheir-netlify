@@ -34,7 +34,7 @@ export interface ProgramLocation {
 }
 
 export interface Program {
-  _id: string; // From MongoDB
+  id: string; // From PostgreSQL
   title: string;
   description: string;
   image: string; // Now explicitly a URL
