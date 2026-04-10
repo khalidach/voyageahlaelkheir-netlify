@@ -8,7 +8,7 @@ import ProgramModal from "./ProgramModal";
 import type { Program as ProgramType } from "../types/program";
 import { Skeleton } from "@/components/ui/skeleton"; // Import Skeleton
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
 // Skeleton component for a single program card
 const ProgramCardSkeleton = () => (
@@ -43,7 +43,12 @@ const Programs = () => {
     axios
       .get(`${API_BASE_URL}/programs/`)
       .then((response) => {
-        setPrograms(response.data);
+        if (Array.isArray(response.data)) {
+          setPrograms(response.data);
+        } else {
+          console.error("API did not return an array. Check your VITE_API_URL and Netlify redirects. Received:", typeof response.data);
+          setPrograms([]);
+        }
       })
       .catch((error) => {
         console.error(

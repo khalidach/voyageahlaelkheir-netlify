@@ -13,7 +13,8 @@ import { useState, useEffect, createContext, useContext } from "react"; // Impor
 
 const queryClient = new QueryClient();
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "";
+console.log("API Base URL used:", API_BASE_URL || "(empty - using relative paths)");
 axios.defaults.withCredentials = true;
 
 // Create a context for authentication
@@ -40,7 +41,11 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const checkAuth = async () => {
       try {
         const res = await axios.post(`${API_BASE_URL}/auth/tokenIsValid`);
-        setIsAuthenticated(res.data);
+        if (typeof res.data === "boolean") {
+          setIsAuthenticated(res.data);
+        } else {
+          setIsAuthenticated(false);
+        }
       } catch (error) {
         console.error("Token validation failed:", error);
         setIsAuthenticated(false);

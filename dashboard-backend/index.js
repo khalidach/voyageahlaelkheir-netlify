@@ -12,9 +12,11 @@ const port = process.env.PORT || 5000;
 app.use(
   cors({
     origin: [
-      "http://localhost:8080", 
+      "http://localhost:8080",
       "http://localhost:5173",
+      "https://voyageahlaelkheir.netlify.app",
       "https://voyageahlaelkheir.vercel.app",
+      "https://voyageahloelkheir.netlify.app",
       process.env.FRONTEND_URL
     ].filter(Boolean),
     credentials: true,
