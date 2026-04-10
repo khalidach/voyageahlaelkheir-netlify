@@ -51,6 +51,38 @@ app.get("/", (req, res) => {
   res.send("Ahla Travel Agency Dashboard API is running!");
 });
 
+// Health check for Netlify
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok", message: "Backend is running" });
+});
+
+// Optional: Wrap everything in /api if needed by the function loader
+const apiRouter = express.Router();
+app.use("/api", apiRouter);
+
+// Duplicate public routes for /api prefix
+apiRouter.use("/auth", authRouter);
+apiRouter.get("/programs", async (req, res) => {
+  try {
+    const programs = await prisma.program.findMany();
+    res.json(programs);
+  } catch (err) {
+    res.status(400).json("Error: " + err.message);
+  }
+});
+apiRouter.get("/programs/:id", async (req, res) => {
+  try {
+    const program = await prisma.program.findUnique({
+      where: { id: req.params.id },
+    });
+    if (!program) return res.status(404).json("Program not found.");
+    res.json(program);
+  } catch (err) {
+    res.status(400).json("Error: " + err.message);
+  }
+});
+apiRouter.use("/programs", authMiddleware, programsRouter);
+
 app.use("/auth", authRouter);
 
 // Public route for fetching all programs (for the main site)
