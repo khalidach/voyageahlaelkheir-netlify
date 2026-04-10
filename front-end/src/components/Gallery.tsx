@@ -2,11 +2,11 @@
 import React from 'react';
 
 const galleryImages = [
-  { id: 1, src: '/gallery/1.jpg', alt: 'Trip Photo 1' },
+  { id: 1, src: '/gallery/5.jpg', alt: 'Trip Photo 1' },
   { id: 2, src: '/gallery/2.jpg', alt: 'Trip Photo 2' },
   { id: 3, src: '/gallery/3.jpg', alt: 'Trip Photo 3' },
   { id: 4, src: '/gallery/4.jpg', alt: 'Trip Photo 4' },
-  { id: 5, src: '/gallery/5.jpg', alt: 'Trip Photo 5' },
+  { id: 5, src: '/gallery/1.jpg', alt: 'Trip Photo 5' },
 ];
 
 const Gallery = () => {
@@ -26,9 +26,8 @@ const Gallery = () => {
           {galleryImages.map((image, index) => (
             <div
               key={image.id}
-              className={`group relative overflow-hidden rounded-2xl shadow-xl transition-all duration-500 hover:shadow-2xl ${
-                index === 0 ? 'md:col-span-2 md:row-span-2' : ''
-              }`}
+              className={`group relative overflow-hidden rounded-2xl shadow-xl transition-all duration-500 hover:shadow-2xl ${index === 0 ? 'md:col-span-2 md:row-span-2' : ''
+                }`}
             >
               <img
                 src={image.src}
