@@ -56,7 +56,20 @@ app.get("/programs", async (req, res) => {
   }
 });
 
-// Protect all other /programs/* routes (POST, PUT, DELETE, and specific GET by ID)
+// Public route for fetching a specific program by ID
+app.get("/programs/:id", async (req, res) => {
+  try {
+    const program = await prisma.program.findUnique({
+      where: { id: req.params.id },
+    });
+    if (!program) return res.status(404).json("Program not found.");
+    res.json(program);
+  } catch (err) {
+    res.status(400).json("Error: " + err.message);
+  }
+});
+
+// Protect all other /programs/* routes (POST, PUT, DELETE)
 app.use("/programs", authMiddleware, programsRouter);
 
 // --- Start the Server ---
