@@ -3,6 +3,7 @@ import Header from '@/components/Header';
 import Slider from '@/components/Slider';
 import Programs from '@/components/Programs';
 import Services from '@/components/Services';
+import Gallery from '@/components/Gallery';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 
@@ -13,6 +14,7 @@ const Index = () => {
       <Slider />
       <Programs />
       <Services />
+      <Gallery />
       <Contact />
       <Footer />
     </div>
