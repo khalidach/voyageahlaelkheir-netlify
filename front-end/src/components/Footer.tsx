@@ -6,8 +6,8 @@ const Footer = () => {
           {/* Company Info */}
           <div>
             <div className="flex items-center space-x-reverse space-x-3 mb-4">
-              <div className="w-10 h-10 bg-gradient-to-br from-gold-500 to-gold-600 rounded-full flex items-center justify-center">
-                <span className="text-white font-bold">VA</span>
+              <div className="w-12 h-12 rounded-full flex items-center justify-center">
+                <img src="/logo.png" alt="logo" className="w-11 h-11" />
               </div>
               <h3 className="text-xl font-bold">أسفار أهل الخير</h3>
             </div>

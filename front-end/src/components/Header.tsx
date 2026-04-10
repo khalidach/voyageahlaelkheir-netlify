@@ -20,8 +20,8 @@ const Header = () => {
       <div className="container mx-auto px-4 py-4 flex items-center justify-between">
         {/* Logo */}
         <div className="flex items-center space-x-3">
-          <div className="w-12 h-12 bg-gradient-to-br from-gold-500 to-gold-600 rounded-full flex items-center justify-center mx-3">
-            <span className="text-white font-bold text-lg">VA</span>
+          <div className="w-12 h-12 rounded-full flex items-center justify-center mx-3">
+            <img src="/logo.png" alt="logo" className="w-12 h-12" />
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-800">اسفار اهل الخير</h1>
