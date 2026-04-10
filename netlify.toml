@@ -1,0 +1,22 @@
+[build]
+  command = "cd front-end && npm install && npm run build && cd ../dashboard-backend && npm install && npx prisma generate"
+  publish = "front-end/dist"
+
+[functions]
+  directory = "dashboard-backend/netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["dashboard-backend/prisma/**", "dashboard-backend/node_modules/.prisma/client/**"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--prefix=../dashboard-backend install && npm run build --prefix=.."

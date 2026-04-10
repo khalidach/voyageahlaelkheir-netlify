@@ -11,7 +11,12 @@ const port = process.env.PORT || 5000;
 // --- Middleware ---
 app.use(
   cors({
-    origin: ["http://localhost:8080", "https://voyageahlaelkheir.vercel.app"],
+    origin: [
+      "http://localhost:8080", 
+      "http://localhost:5173",
+      "https://voyageahlaelkheir.vercel.app",
+      process.env.FRONTEND_URL
+    ].filter(Boolean),
     credentials: true,
   })
 );
@@ -73,6 +78,10 @@ app.get("/programs/:id", async (req, res) => {
 app.use("/programs", authMiddleware, programsRouter);
 
 // --- Start the Server ---
-app.listen(port, () => {
-  console.log(`Server is running on port: ${port}`);
-});
+if (process.env.NODE_ENV !== "production") {
+  app.listen(port, () => {
+    console.log(`Server is running on port: ${port}`);
+  });
+}
+
+module.exports = app;
