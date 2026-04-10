@@ -569,7 +569,7 @@ const ProgramFormModal = ({
       // THE FIX IS HERE: Removed the explicit headers object
       const apiCall = isEditing
         ? axios.post(
-            `${API_BASE_URL}/programs/update/${programToEdit!._id}`,
+            `${API_BASE_URL}/programs/update/${programToEdit!.id}`,
             dataToSend
           )
         : axios.post(`${API_BASE_URL}/programs/add`, dataToSend);
